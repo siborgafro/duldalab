@@ -1,5 +1,7 @@
 /* Kaydırmaya bağlı hareketler. "Hareketi azalt" açıksa ya da bu dosya yüklenmezse sayfa durağan hâliyle tam görünür. */
 (() => {
+  /* iOS Safari :active stilini ancak bir touchstart dinleyicisi varken uygular */
+  addEventListener('touchstart', () => {}, { passive: true });
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const kok = document.documentElement;
   kok.classList.add('hareketli');
@@ -13,26 +15,25 @@
   const UST = 65;
 
   /* Yazılar ekrana girince sırayla belirir */
-  const gelenler = hepsi('.metelik .yazi > *, .bas-satir p, .siteler .not, .anlam p, .ortak h3, .ortak dl > div');
+  const gelenler = hepsi('.metelik .yazi > *, .bas-satir p, .is, .siteler .not, .yaz, .anlam p, .biz > *, .metelik-ek h3, .metelik-ek dl > div');
   const goz = new IntersectionObserver(l => l.forEach(g => {
     if (g.isIntersecting) { g.target.classList.add('geldi'); goz.unobserve(g.target); }
-  }), { threshold: .1, rootMargin: '0px 0px -7% 0px' });
+  }), { threshold: 0 });
   gelenler.forEach(e => {
     e.style.setProperty('--sira', Math.min(5, [...e.parentNode.children].indexOf(e)));
     e.classList.add('gel');
     goz.observe(e);
   });
 
-  /* Başlık, kaydırdıkça kelime kelime koyulaşır */
-  const baslik = sec('.bas-satir h2');
-  const kelimeler = baslik.textContent.split(' ').map(k => Object.assign(document.createElement('span'), { textContent: k }));
-  baslik.replaceChildren(...kelimeler.flatMap((k, i) => i ? [' ', k] : [k]));
+  /* Logo çizimi: görünür olunca bir kez */
+  const anlam = sec('.anlam');
+  new IntersectionObserver((l, g) => l.forEach(x => {
+    if (x.isIntersecting) { anlam.classList.add('ciz'); g.disconnect(); }
+  }), { threshold: 0 }).observe(sec('.anlam svg'));
 
   const dizi = hepsi('.dizi a');
   const metelik = sec('.metelik'), figur = sec('.metelik figure'), cerceve = sec('.cerceve'), ekran = sec('.cerceve img');
   const maddeler = hepsi('.metelik li');
-  const kartlar = hepsi('.is').map(el => ({ el, img: el.querySelector('img') }));
-  const anlam = sec('.anlam'), cizgi = sec('.anlam path'), nokta = sec('.anlam circle');
 
   /* Yakınlaşma durakları: [kaydırma payı, büyütme, odak x, odak y] */
   const DURAK = [
@@ -53,7 +54,7 @@
   const ust = e => { let t = 0; while (e) { t += e.offsetTop; e = e.offsetParent; } return t; };
   const olc = () => {
     vh = innerHeight;
-    for (const e of [metelik, figur, baslik, anlam, ...kartlar.map(k => k.el)]) yer.set(e, [ust(e), e.offsetHeight]);
+    for (const e of [metelik, figur]) yer.set(e, [ust(e), e.offsetHeight]);
     baslat();
   };
   /* Öğenin üstü ekranın altından girdikten sonra, "yol" kadar kaydırınca 1 olur */
@@ -78,23 +79,6 @@
       metelik.classList.remove('adimli');
     }
 
-    const k = giris(y, baslik, vh * .5, vh * .12) * (kelimeler.length + 1);
-    kelimeler.forEach((s, i) => { s.style.opacity = .16 + .84 * ara(k - i); });
-
-    kartlar.forEach(({ el, img }) => {
-      const e = cik(giris(y, el, vh * .7));
-      el.style.opacity = ara(e * 1.5);
-      el.style.translate = `0 ${(1 - e) * 80}px`;
-      el.style.scale = .88 + .12 * e;
-      img.style.translate = `0 ${(1 - e) * 130}px`;
-    });
-
-    const l = giris(y, anlam, Math.min(vh * .55, 460), 90), n = yumusak(ara((l - .55) / .45));
-    cizgi.style.strokeDashoffset = 1 - ara(l / .65);
-    cizgi.style.opacity = l > .01 ? 1 : 0;
-    nokta.style.opacity = ara((l - .5) * 8);
-    /* Nokta açık kapıdan girer, sonra köşesine iner */
-    nokta.style.transform = `translate(${-70 * (1 - ara(n * 1.6))}px, ${-28 * (1 - yumusak(ara((n - .5) * 2)))}px)`;
   }
 
   /* Tekerlek adımlarını yumuşatır; hareket bitince döngü durur */
@@ -123,14 +107,4 @@
     h.tabIndex = -1;
     h.focus({ preventScroll: true });
   }));
-
-  /* Fareyle üstüne gelince ürün öne çıkar ve imlece doğru hafifçe döner */
-  if (matchMedia('(hover: hover)').matches) hepsi('.is, .cerceve').forEach(e => {
-    e.addEventListener('pointermove', o => {
-      const r = e.getBoundingClientRect();
-      e.style.setProperty('--dy', `${((o.clientX - r.left) / r.width - .5) * 7}deg`);
-      e.style.setProperty('--dx', `${((o.clientY - r.top) / r.height - .5) * -7}deg`);
-    });
-    e.addEventListener('pointerleave', () => { e.style.removeProperty('--dx'); e.style.removeProperty('--dy'); });
-  });
 })();
