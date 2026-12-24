@@ -1,8 +1,11 @@
 /* Duldalab. Renkler: Koyu yeşil #0E3B33, Kehribar #F0A93B, Koyu kehribar #B26A00, Kemik #F2EFE8, Krem #F6F3EC, Sora */
 :root { color-scheme: light; --gece: #0E3B33; --kemik: #F2EFE8; --krem: #F6F3EC; --vurgu: #B26A00; }
+/* Sora inene kadar benzer genişlikte yedek: satır sayısı değişmez, sayfa kaymaz */
+@font-face { font-family: "Sora Yedek"; src: local("Arial"), local("Roboto"); size-adjust: 113.5%; font-weight: 400 599; }
+@font-face { font-family: "Sora Yedek"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"); size-adjust: 107.3%; font-weight: 600 800; }
 * { box-sizing: border-box; min-width: 0; }
 html { scroll-padding-top: 72px; }
-body { margin: 0; background: var(--krem); color: var(--gece); font: 400 17px/1.6 Sora, "Segoe UI", sans-serif; overflow-x: clip; }
+body { margin: 0; background: var(--krem); color: var(--gece); font: 400 17px/1.6 Sora, "Sora Yedek", "Segoe UI", sans-serif; overflow-x: clip; }
 h1, h2, p, dl, dd, ul, figure { margin: 0; }
 h1, h2, .buyuk { font-weight: 700; text-wrap: balance; }
 img, svg { display: block; }
